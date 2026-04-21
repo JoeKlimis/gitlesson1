@@ -1,14 +1,32 @@
-version: '3.1'
+#version: '3.1'
 services:
   mariadb:
-    image: mariadb
+    image: mariadb:latest
     environment:
       - MARIADB_USER=${DB_USER}
       - MARIADB_PASSWORD=${DB_PASS}
-      - MARIADB_ROOT_PASSWORD=root
+      - MARIADB_ROOT_PASSWORD=${DB_RPASS}
       - MARIADB_DATABASE=${DB_NAME}
     volumes:
       - bookmarks-data:/var/lib/mysql
+    ports:
+      - "3306:3306"                   # Expose MariaDB on port 3306
+    restart: always
+
+  phpmyadmin:
+    container_name: phpmyadmin
+    image: phpmyadmin/phpmyadmin
+    environment:
+      PMA_HOST: mariadb               # Connect phpMyAdmin to the MariaDB container
+      PMA_PORT: 3306                 # Default MariaDB port
+      PMA_ARBITRARY: 1               # Allow connecting to arbitrary servers
+    depends_on:
+      - mariadb
+    expose:
+      - 7002
+    ports:
+      - 7002:80
+    restart: always
   mailhog:
     image: mailhog/mailhog
     expose:
